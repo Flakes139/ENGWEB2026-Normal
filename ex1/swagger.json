@@ -1,0 +1,185 @@
+{
+	"openapi": "3.0.0",
+	"info": {
+		"title": "API de Jogos de Tabuleiro",
+		"version": "1.0.0",
+		"description": "API para consultar e gerir os dados de jogos de tabuleiro na base de dados jogostabuleiro"
+	},
+	"servers": [
+		{ "url": "http://localhost:17000", "description": "Servidor local" }
+	],
+	"paths": {
+		"/jogos": {
+			"get": {
+				"summary": "Listar jogos",
+				"description": "Devolve todos os jogos (id, name, year, category, minPlayers). Se o parâmetro editora for fornecido, filtra por editora e devolve apenas id, name, year.",
+				"parameters": [
+					{ "name": "editora", "in": "query", "schema": { "type": "string" }, "description": "Filtrar jogos por nome da editora" }
+				],
+				"responses": {
+					"200": {
+						"description": "Lista de jogos",
+						"content": {
+							"application/json": {
+								"schema": { "type": "array", "items": { "$ref": "#/components/schemas/JogoResumo" } }
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"summary": "Adicionar novo jogo",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/Jogo" } }
+					}
+				},
+				"responses": {
+					"201": { "description": "Jogo criado com sucesso" },
+					"400": { "description": "Dados inválidos" }
+				}
+			}
+		},
+		"/jogos/{id}": {
+			"parameters": [
+				{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "description": "Identificador do jogo (ex: catan)" }
+			],
+			"get": {
+				"summary": "Obter jogo por id",
+				"responses": {
+					"200": { "description": "Informação completa do jogo", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Jogo" } } } },
+					"404": { "description": "Jogo não encontrado" }
+				}
+			},
+			"put": {
+				"summary": "Atualizar jogo",
+				"requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Jogo" } } } },
+				"responses": { "200": { "description": "Jogo atualizado" }, "404": { "description": "Jogo não encontrado" } }
+			},
+			"delete": {
+				"summary": "Eliminar jogo",
+				"responses": { "200": { "description": "Jogo eliminado" }, "404": { "description": "Jogo não encontrado" } }
+			}
+		},
+		"/autores": {
+			"get": {
+				"summary": "Listar autores",
+				"description": "Devolve a lista de autores ordenada alfabeticamente, sem repetições, com os jogos de cada autor.",
+				"responses": {
+					"200": {
+						"description": "Lista de autores",
+						"content": {
+							"application/json": {
+								"schema": { "type": "array", "items": { "$ref": "#/components/schemas/AutorComJogos" } }
+							}
+						}
+					}
+				}
+			}
+		},
+		"/categorias": {
+			"get": {
+				"summary": "Listar categorias",
+				"description": "Devolve a lista de categorias ordenada alfabeticamente, sem repetições, com os jogos de cada categoria.",
+				"responses": {
+					"200": {
+						"description": "Lista de categorias",
+						"content": {
+							"application/json": {
+								"schema": { "type": "array", "items": { "$ref": "#/components/schemas/CategoriaComJogos" } }
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"components": {
+		"schemas": {
+			"Autor": {
+				"type": "object",
+				"properties": {
+					"id": { "type": "string" },
+					"name": { "type": "string" }
+				},
+				"required": ["id", "name"]
+			},
+			"Editora": {
+				"type": "object",
+				"properties": {
+					"id": { "type": "string" },
+					"name": { "type": "string" },
+					"country": { "type": "string" }
+				},
+				"required": ["id", "name"]
+			},
+			"Mecanica": {
+				"type": "object",
+				"properties": {
+					"id": { "type": "string" },
+					"name": { "type": "string" }
+				},
+				"required": ["id", "name"]
+			},
+			"Premio": {
+				"type": "object",
+				"properties": {
+					"id": { "type": "string" },
+					"name": { "type": "string" },
+					"year": { "type": "integer" }
+				},
+				"required": ["id", "name"]
+			},
+			"Jogo": {
+				"type": "object",
+				"properties": {
+					"id": { "type": "string" },
+					"name": { "type": "string" },
+					"year": { "type": "integer" },
+					"category": { "type": "string" },
+					"minPlayers": { "type": "integer" },
+					"maxPlayers": { "type": "integer" },
+					"playingTimeMinutes": { "type": "integer" },
+					"descriptionEN": { "type": "string" },
+					"autores": { "type": "array", "items": { "$ref": "#/components/schemas/Autor" } },
+					"editoras": { "type": "array", "items": { "$ref": "#/components/schemas/Editora" } },
+					"mecanicas": { "type": "array", "items": { "$ref": "#/components/schemas/Mecanica" } },
+					"premios": { "type": "array", "items": { "$ref": "#/components/schemas/Premio" } }
+				},
+				"required": ["id", "name", "year", "category", "minPlayers", "maxPlayers"]
+			},
+			"JogoResumo": {
+				"type": "object",
+				"properties": {
+					"id": { "type": "string" },
+					"name": { "type": "string" },
+					"year": { "type": "integer" },
+					"category": { "type": "string" },
+					"minPlayers": { "type": "integer" }
+				}
+			},
+			"JogoRef": {
+				"type": "object",
+				"properties": {
+					"id": { "type": "string" },
+					"name": { "type": "string" }
+				}
+			},
+			"AutorComJogos": {
+				"type": "object",
+				"properties": {
+					"nome": { "type": "string" },
+					"jogos": { "type": "array", "items": { "$ref": "#/components/schemas/JogoRef" } }
+				}
+			},
+			"CategoriaComJogos": {
+				"type": "object",
+				"properties": {
+					"categoria": { "type": "string" },
+					"jogos": { "type": "array", "items": { "$ref": "#/components/schemas/JogoRef" } }
+				}
+			}
+		}
+	}
+}

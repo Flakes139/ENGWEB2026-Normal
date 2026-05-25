@@ -1,0 +1,40 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: jogostabuleiro_db
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - jogos_net
+
+  mongo-seed:
+    image: mongo:7
+    depends_on:
+      - mongodb
+    volumes:
+      - ./dados:/dados
+    networks:
+      - jogos_net
+    command: >
+      mongoimport --host mongodb --db jogostabuleiro --collection jogos
+      --jsonArray --file /dados/jogos.json
+    restart: on-failure
+
+  api:
+    build: .
+    container_name: jogostabuleiro_api
+    ports:
+      - "17000:17000"
+    environment:
+      - MONGO_URL=mongodb://mongodb:27017/jogostabuleiro
+    depends_on:
+      - mongodb
+      - mongo-seed
+    networks:
+      - jogos_net
+
+volumes:
+  mongo_data:
+
+networks:
+  jogos_net:
