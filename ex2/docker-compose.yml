@@ -1,0 +1,50 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: leituras_db
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - leituras_net
+
+  mongo-seed:
+    image: mongo:7
+    depends_on:
+      - mongodb
+    volumes:
+      - ./api-dados/dados:/dados
+    networks:
+      - leituras_net
+    command: >
+      mongoimport --host mongodb --db leituras --collection livros
+      --jsonArray --file /dados/livros.json
+    restart: on-failure
+
+  api:
+    build: ./api-dados
+    container_name: leituras_api
+    ports:
+      - "19020:19020"
+    environment:
+      - MONGO_URL=mongodb://mongodb:27017/leituras
+    depends_on:
+      - mongodb
+      - mongo-seed
+    networks:
+      - leituras_net
+
+  nginx:
+    image: nginx:alpine
+    container_name: leituras_frontend
+    ports:
+      - "19021:80"
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+    networks:
+      - leituras_net
+
+volumes:
+  mongo_data:
+
+networks:
+  leituras_net:

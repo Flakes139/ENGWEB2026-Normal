@@ -1,0 +1,32 @@
+test> show dbs
+admin           40.00 KiB
+config          12.00 KiB
+jogostabuleiro  44.00 KiB
+local           40.00 KiB
+test> use jogostabuleiro
+switched to db jogostabuleiro
+jogostabuleiro> show collections
+jogos
+jogostabuleiro> db.jogos.countDocuments()
+27
+jogostabuleiro> db.jogos.findOne()
+{
+  _id: ObjectId('6a1416f9732011648e1820e2'),
+  id: 'catan',
+  name: 'Catan',
+  year: 1995,
+  category: 'Family',
+  minPlayers: 3,
+  maxPlayers: 4,
+  playingTimeMinutes: 120,
+  descriptionEN: 'Players take on the roles of settlers, each attempting to build and develop holdings while trading and acquiring resources.',
+  autores: [ { id: 'klaus-teuber', name: 'Klaus Teuber' } ],
+  editoras: [ { id: 'kosmos', name: 'KOSMOS', country: 'Germany' } ],
+  mecanicas: [
+    { id: 'route-building', name: 'Route Building' },
+    { id: 'tile-placement', name: 'Tile Placement' },
+    { id: 'dice-rolling', name: 'Dice Rolling' }
+  ],
+  premios: [ { id: 'sdj-1995', name: 'Spiel des Jahres', year: 1995 } ]
+}
+jogostabuleiro> 
